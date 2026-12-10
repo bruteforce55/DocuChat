@@ -1,0 +1,32 @@
+{
+  "name": "docuchat",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,api -c cyan,green \"npm --workspace=@docuchat/web run dev\" \"npm --workspace=@docuchat/api run dev\"",
+    "dev:web": "npm --workspace=@docuchat/web run dev",
+    "dev:api": "npm --workspace=@docuchat/api run dev",
+    "build": "npm --workspace=@docuchat/shared run build && npm --workspace=@docuchat/api run build && npm --workspace=@docuchat/web run build",
+    "typecheck": "npm --workspace=@docuchat/shared run typecheck && npm --workspace=@docuchat/api run typecheck && npm --workspace=@docuchat/web run typecheck",
+    "lint": "eslint \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\" \"*.json\"",
+    "format:check": "prettier --check \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",
+    "test": "npm --workspace=@docuchat/shared run test && npm --workspace=@docuchat/api run test"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^9.16.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
