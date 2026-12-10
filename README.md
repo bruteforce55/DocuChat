@@ -53,7 +53,7 @@ DocuChat prioritizes **answer reliability over answer generation**. Every factua
 
 ## 5. Database Schema
 
-Defined in [0001_initial_schema.sql](supabase/migrations/0001_initial_schema.sql) and [0002_storage_and_rpcs.sql](supabase/migrations/0002_storage_and_rpcs.sql):
+Defined in [0001_initial_schema.sql](supabase/migrations/0001_initial_schema.sql), [0002_storage_and_rpcs.sql](supabase/migrations/0002_storage_and_rpcs.sql), and [0003_grants.sql](supabase/migrations/0003_grants.sql):
 
 - `documents`: Logical document owned by `user_id`, tracking `name`, `active_version_id`, and `status`.
 - `document_versions`: Immutable uploaded versions with `version_number` (`UNIQUE(document_id, version_number)`), `storage_path`, `file_size`, `mime_type`, `checksum`, `status` (`uploaded`, `processing`, `ready`, `failed`, `superseded`), `error_message`, and `embedding_model`.
@@ -86,12 +86,12 @@ Copy [.env.example](.env.example) to `.env` at the repository root and populate:
    npm install
    ```
 3. **Apply SQL migrations**:
-   Run `supabase/migrations/0001_initial_schema.sql` and `supabase/migrations/0002_storage_and_rpcs.sql` in your Supabase SQL Editor (or via `supabase db push` if using the Supabase CLI).
+   Run `supabase/migrations/0001_initial_schema.sql`, `supabase/migrations/0002_storage_and_rpcs.sql`, and `supabase/migrations/0003_grants.sql` in your Supabase SQL Editor (or via `supabase db push` if using the Supabase CLI).
 4. **Configure environment**:
    ```bash
    cp .env.example .env
    ```
-   Fill in your Supabase URL/keys and OpenAI API key. (If using Next.js `apps/web`, ensure `NEXT_PUBLIC_*` variables are also available to `apps/web` via root `.env` or `apps/web/.env.local`.)
+   Fill in your Supabase URL/keys and Gemini (or OpenAI) API key in root `.env`. Also copy the three `NEXT_PUBLIC_*` variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_URL`) into `apps/web/.env.local` so Next.js loads them at build/runtime.
 
 ---
 
