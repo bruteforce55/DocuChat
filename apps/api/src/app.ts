@@ -4,12 +4,15 @@ import helmet from 'helmet';
 import { env, getServiceStatus } from './config/env.js';
 import type { TokenVerifier } from './middleware/auth.js';
 import { createAuthRouter } from './routes/auth.js';
+import { createConversationsRouter } from './routes/conversations.js';
 import { createDocumentsRouter } from './routes/documents.js';
+import type { ConversationService } from './services/conversationService.js';
 import type { DocumentService } from './services/documentService.js';
 
 export interface CreateAppOptions {
   verifyToken?: TokenVerifier;
   documentService?: DocumentService;
+  conversationService?: ConversationService;
 }
 
 export function createApp(options: CreateAppOptions = {}) {
@@ -40,6 +43,13 @@ export function createApp(options: CreateAppOptions = {}) {
     createDocumentsRouter({
       verifyToken: options.verifyToken,
       documentService: options.documentService,
+    }),
+  );
+  app.use(
+    '/api/conversations',
+    createConversationsRouter({
+      verifyToken: options.verifyToken,
+      conversationService: options.conversationService,
     }),
   );
 
