@@ -1,6 +1,17 @@
 import { createClient } from './supabase/client';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
+function getApiBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim() ?? '';
+  if (
+    typeof window !== 'undefined' &&
+    configured.includes('localhost') &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    return '';
+  }
+  return configured;
+}
 
 export class ApiError extends Error {
   constructor(
@@ -37,7 +48,7 @@ export async function apiFetch<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${getApiBaseUrl()}${path}`, {
     ...options,
     headers,
   });

@@ -70,7 +70,7 @@ export function DocumentsView() {
       );
       setDocuments(data.documents);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load documents.');
+      setError(err instanceof Error ? err.message : 'Failed to load documents.');
     } finally {
       setLoading(false);
     }
@@ -111,7 +111,7 @@ export function DocumentsView() {
 
       await loadDocuments();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Upload failed.');
+      setError(err instanceof Error ? err.message : 'Upload failed.');
     } finally {
       setUploading(false);
       if (fileInputRef.current) {
