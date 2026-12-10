@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 export interface ExtractedPage {
   pageNumber: number;
@@ -86,11 +87,20 @@ async function loadPdfJs() {
   if (process.env.VITEST) {
     return import('pdfjs-dist/legacy/build/pdf.mjs');
   }
+  // Resolve worker statically so serverless bundlers (Vercel nft) include pdf.worker.mjs
+  const workerPath = require.resolve('pdfjs-dist/legacy/build/pdf.worker.mjs');
   const dynamicImport = new Function(
     'specifier',
     'return import(specifier)',
-  ) as (specifier: string) => Promise<typeof import('pdfjs-dist/legacy/build/pdf.mjs')>;
-  return dynamicImport('pdfjs-dist/legacy/build/pdf.mjs');
+  ) as (specifier: string) => Promise<Record<string, unknown>>;
+
+  const [pdfjs, worker] = await Promise.all([
+    dynamicImport('pdfjs-dist/legacy/build/pdf.mjs'),
+    dynamicImport(pathToFileURL(workerPath).href),
+  ]);
+
+  (globalThis as Record<string, unknown>).pdfjsWorker = worker;
+  return pdfjs as unknown as typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 }
 
 export class PdfJsExtractor implements PdfExtractor {
