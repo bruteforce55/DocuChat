@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 export interface ExtractedPage {
   pageNumber: number;
@@ -85,6 +84,7 @@ function reconstructPageLines(items: PositionedTextItem[]): string {
 
 export class PdfJsExtractor implements PdfExtractor {
   async extractPages(filePath: string): Promise<ExtractedPage[]> {
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const fileBuffer = await fs.promises.readFile(filePath);
     const data = new Uint8Array(fileBuffer);
 

@@ -8,8 +8,32 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
 dotenv.config();
 
+const optionalPositiveInt = (fallback: number) =>
+  z.preprocess(
+    (val) => (val === '' || val === undefined ? fallback : val),
+    z.coerce.number().int().positive(),
+  );
+
+const optionalNonNegativeInt = (fallback: number) =>
+  z.preprocess(
+    (val) => (val === '' || val === undefined ? fallback : val),
+    z.coerce.number().int().nonnegative(),
+  );
+
+const optionalPositiveNumber = (fallback: number) =>
+  z.preprocess(
+    (val) => (val === '' || val === undefined ? fallback : val),
+    z.coerce.number().positive(),
+  );
+
+const optionalThreshold = (fallback: number) =>
+  z.preprocess(
+    (val) => (val === '' || val === undefined ? fallback : val),
+    z.coerce.number().min(0).max(1),
+  );
+
 const EnvSchema = z.object({
-  PORT: z.coerce.number().int().positive().default(4000),
+  PORT: optionalPositiveInt(4000),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
 
@@ -19,7 +43,7 @@ const EnvSchema = z.object({
   SUPABASE_STORAGE_BUCKET: z.string().default('documents'),
 
   AI_PROVIDER: z.enum(['gemini', 'openai']).default('gemini'),
-  EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
+  EMBEDDING_DIMENSIONS: optionalPositiveInt(1536),
 
   GEMINI_API_KEY: z.string().default(''),
   GEMINI_EMBEDDING_MODEL: z.string().default('gemini-embedding-001'),
@@ -29,11 +53,11 @@ const EnvSchema = z.object({
   OPENAI_EMBEDDING_MODEL: z.string().default('text-embedding-3-small'),
   OPENAI_CHAT_MODEL: z.string().default('gpt-4o-mini'),
 
-  MAX_FILE_SIZE_MB: z.coerce.number().positive().default(20),
-  CHUNK_TARGET_TOKENS: z.coerce.number().int().positive().default(800),
-  CHUNK_OVERLAP_TOKENS: z.coerce.number().int().nonnegative().default(120),
-  RAG_TOP_K: z.coerce.number().int().positive().default(6),
-  RAG_SIMILARITY_THRESHOLD: z.coerce.number().min(0).max(1).default(0.32),
+  MAX_FILE_SIZE_MB: optionalPositiveNumber(20),
+  CHUNK_TARGET_TOKENS: optionalPositiveInt(800),
+  CHUNK_OVERLAP_TOKENS: optionalNonNegativeInt(120),
+  RAG_TOP_K: optionalPositiveInt(6),
+  RAG_SIMILARITY_THRESHOLD: optionalThreshold(0.32),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;
