@@ -2,8 +2,14 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
 import { env, getServiceStatus } from './config/env.js';
+import type { TokenVerifier } from './middleware/auth.js';
+import { createAuthRouter } from './routes/auth.js';
 
-export function createApp() {
+export interface CreateAppOptions {
+  verifyToken?: TokenVerifier;
+}
+
+export function createApp(options: CreateAppOptions = {}) {
   const app = express();
 
   app.use(helmet());
@@ -24,6 +30,8 @@ export function createApp() {
       configured: services,
     });
   });
+
+  app.use('/api/auth', createAuthRouter(options.verifyToken));
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ error: 'Not found' });
