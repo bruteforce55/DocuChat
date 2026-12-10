@@ -4,9 +4,12 @@ import helmet from 'helmet';
 import { env, getServiceStatus } from './config/env.js';
 import type { TokenVerifier } from './middleware/auth.js';
 import { createAuthRouter } from './routes/auth.js';
+import { createDocumentsRouter } from './routes/documents.js';
+import type { DocumentService } from './services/documentService.js';
 
 export interface CreateAppOptions {
   verifyToken?: TokenVerifier;
+  documentService?: DocumentService;
 }
 
 export function createApp(options: CreateAppOptions = {}) {
@@ -32,6 +35,13 @@ export function createApp(options: CreateAppOptions = {}) {
   });
 
   app.use('/api/auth', createAuthRouter(options.verifyToken));
+  app.use(
+    '/api/documents',
+    createDocumentsRouter({
+      verifyToken: options.verifyToken,
+      documentService: options.documentService,
+    }),
+  );
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ error: 'Not found' });
