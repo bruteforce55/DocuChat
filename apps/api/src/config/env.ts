@@ -1,12 +1,10 @@
 import dotenv from 'dotenv';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// Load root .env if present (monorepo root is 4 levels up from src/config/env.ts)
-dotenv.config({ path: path.resolve(__dirname, '../../../../.env') });
-dotenv.config();
+// Load root .env if present (works whether cwd is repo root or apps/api)
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config({ path: path.resolve(process.cwd(), '../../.env') });
 
 const optionalPositiveInt = (fallback: number) =>
   z.preprocess(
