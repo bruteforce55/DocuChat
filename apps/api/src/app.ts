@@ -17,6 +17,7 @@ export interface CreateAppOptions {
 
 export function createApp(options: CreateAppOptions = {}) {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(helmet());
   app.use(
