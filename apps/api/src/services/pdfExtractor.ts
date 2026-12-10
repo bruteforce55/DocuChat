@@ -82,9 +82,20 @@ function reconstructPageLines(items: PositionedTextItem[]): string {
   return renderedLines.join('\n').trim();
 }
 
+async function loadPdfJs() {
+  if (process.env.VITEST) {
+    return import('pdfjs-dist/legacy/build/pdf.mjs');
+  }
+  const dynamicImport = new Function(
+    'specifier',
+    'return import(specifier)',
+  ) as (specifier: string) => Promise<typeof import('pdfjs-dist/legacy/build/pdf.mjs')>;
+  return dynamicImport('pdfjs-dist/legacy/build/pdf.mjs');
+}
+
 export class PdfJsExtractor implements PdfExtractor {
   async extractPages(filePath: string): Promise<ExtractedPage[]> {
-    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const { getDocument } = await loadPdfJs();
     const fileBuffer = await fs.promises.readFile(filePath);
     const data = new Uint8Array(fileBuffer);
 
