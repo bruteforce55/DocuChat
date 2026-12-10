@@ -115,4 +115,26 @@ describe('RagService', () => {
     expect(result.citations[0]?.pageNumber).toBe(5);
     expect(result.citations[1]?.pageNumber).toBe(2);
   });
+
+  it('replaces inline chunk UUIDs in answer with numbered citation markers', async () => {
+    const retriever: ChunkRetriever = {
+      retrieve: async () => [CHUNK_1],
+    };
+    const llm: LlmProvider = {
+      generateStructuredAnswer: async () => ({
+        answer: `Termination requires 30 days notice [${CHUNK_1.chunkId}].`,
+        citations: [CHUNK_1.chunkId],
+        insufficient_evidence: false,
+      }),
+    };
+
+    const rag = new RagService({ retriever, getLlmProvider: () => llm });
+    const result = await rag.answerQuestion({
+      userId: 'user-1',
+      question: 'What is the termination notice?',
+    });
+
+    expect(result.answer).toBe('Termination requires 30 days notice [1].');
+    expect(result.answer).not.toContain(CHUNK_1.chunkId);
+  });
 });
