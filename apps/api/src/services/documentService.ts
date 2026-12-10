@@ -3,7 +3,7 @@ import type { DocumentRecord } from '@docuchat/shared';
 import { env } from '../config/env.js';
 import { getSupabaseAdmin } from '../lib/supabase.js';
 import { chunkExtractedPages } from './chunker.js';
-import { OpenAIEmbeddingProvider, type EmbeddingProvider } from './embeddings.js';
+import { createEmbeddingProvider, type EmbeddingProvider } from './embeddings.js';
 import { PdfJsExtractor, type PdfExtractor } from './pdfExtractor.js';
 
 export interface DocumentUploadInput {
@@ -24,7 +24,10 @@ export interface DocumentServiceDeps {
 function sanitizeErrorMessage(err: unknown): string {
   if (err instanceof Error) {
     // Avoid leaking stack traces or internal API keys
-    return err.message.replace(/sk-[a-zA-Z0-9_-]+/g, '[redacted]').slice(0, 400);
+    return err.message
+      .replace(/sk-[a-zA-Z0-9_-]+/g, '[redacted]')
+      .replace(/AIza[a-zA-Z0-9_-]+/g, '[redacted]')
+      .slice(0, 400);
   }
   return 'Document processing failed';
 }
@@ -36,7 +39,7 @@ export class DocumentService {
   constructor(deps: DocumentServiceDeps = {}) {
     this.extractor = deps.extractor ?? new PdfJsExtractor();
     this.getEmbeddingProvider =
-      deps.getEmbeddingProvider ?? (() => new OpenAIEmbeddingProvider());
+      deps.getEmbeddingProvider ?? (() => createEmbeddingProvider());
   }
 
   async listDocuments(

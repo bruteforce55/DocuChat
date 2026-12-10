@@ -71,7 +71,7 @@ Copy [.env.example](.env.example) to `.env` at the repository root and populate:
 - **Supabase**: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`
 - **Frontend**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_API_URL`
 - **Backend**: `PORT`, `NODE_ENV`, `CORS_ORIGIN`
-- **AI (Backend Only)**: `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL`, `OPENAI_EMBEDDING_DIMENSIONS`, `OPENAI_CHAT_MODEL`
+- **AI (Backend Only)**: `AI_PROVIDER` (`gemini` or `openai`), `EMBEDDING_DIMENSIONS` (`1536`), `GEMINI_API_KEY`, `GEMINI_EMBEDDING_MODEL`, `GEMINI_CHAT_MODEL`, `OPENAI_API_KEY`, `OPENAI_EMBEDDING_MODEL`, `OPENAI_CHAT_MODEL`
 - **RAG & Ingestion**: `MAX_FILE_SIZE_MB`, `CHUNK_TARGET_TOKENS`, `CHUNK_OVERLAP_TOKENS`, `RAG_TOP_K`, `RAG_SIMILARITY_THRESHOLD`
 
 > **Security**: `SUPABASE_SERVICE_ROLE_KEY` and `OPENAI_API_KEY` are used exclusively by `apps/api` and are never exposed to `apps/web`.

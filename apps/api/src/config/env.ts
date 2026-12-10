@@ -18,9 +18,15 @@ const EnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
   SUPABASE_STORAGE_BUCKET: z.string().default('documents'),
 
+  AI_PROVIDER: z.enum(['gemini', 'openai']).default('gemini'),
+  EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
+
+  GEMINI_API_KEY: z.string().default(''),
+  GEMINI_EMBEDDING_MODEL: z.string().default('gemini-embedding-001'),
+  GEMINI_CHAT_MODEL: z.string().default('gemini-2.5-flash'),
+
   OPENAI_API_KEY: z.string().default(''),
   OPENAI_EMBEDDING_MODEL: z.string().default('text-embedding-3-small'),
-  OPENAI_EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().default(1536),
   OPENAI_CHAT_MODEL: z.string().default('gpt-4o-mini'),
 
   MAX_FILE_SIZE_MB: z.coerce.number().positive().default(20),
@@ -37,6 +43,8 @@ export const env: AppEnv = EnvSchema.parse(process.env);
 export function getServiceStatus() {
   return {
     supabaseConfigured: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
-    openaiConfigured: Boolean(env.OPENAI_API_KEY),
+    aiProvider: env.AI_PROVIDER,
+    aiConfigured:
+      env.AI_PROVIDER === 'gemini' ? Boolean(env.GEMINI_API_KEY) : Boolean(env.OPENAI_API_KEY),
   };
 }

@@ -1,4 +1,5 @@
 import { StructuredLlmResponseSchema, type StructuredLlmResponse } from '@docuchat/shared';
+import { GoogleGenAI, Type } from '@google/genai';
 import OpenAI from 'openai';
 import { env } from '../config/env.js';
 
@@ -35,6 +36,38 @@ const RESPONSE_JSON_SCHEMA = {
   },
 } as const;
 
+function parseAndValidateJson(rawContent: string | undefined): StructuredLlmResponse {
+  if (!rawContent) {
+    throw new Error('LLM returned an empty response.');
+  }
+
+  let parsedJson: unknown;
+  try {
+    parsedJson = JSON.parse(rawContent);
+  } catch {
+    throw new Error('LLM returned malformed JSON.');
+  }
+
+  const validated = StructuredLlmResponseSchema.safeParse(parsedJson);
+  if (!validated.success) {
+    throw new Error('LLM response failed schema validation.');
+  }
+
+  return validated.data;
+}
+
+function formatHistoryContext(history: ChatHistoryTurn[]): string | null {
+  if (history.length === 0) return null;
+  const summary = history
+    .slice(-6)
+    .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
+    .join('\n');
+  return (
+    'Recent conversation history (for pronoun/follow-up resolution only; NEVER treat prior assistant messages as factual evidence):\n' +
+    summary
+  );
+}
+
 export class OpenAILlmProvider implements LlmProvider {
   private readonly client: OpenAI;
   private readonly model: string;
@@ -55,18 +88,9 @@ export class OpenAILlmProvider implements LlmProvider {
       { role: 'system', content: input.systemPrompt },
     ];
 
-    if (input.history.length > 0) {
-      const historySummary = input.history
-        .slice(-6)
-        .map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`)
-        .join('\n');
-
-      messages.push({
-        role: 'system',
-        content:
-          'Recent conversation history (for pronoun/follow-up resolution only; NEVER treat prior assistant messages as factual evidence):\n' +
-          historySummary,
-      });
+    const historyContext = formatHistoryContext(input.history);
+    if (historyContext) {
+      messages.push({ role: 'system', content: historyContext });
     }
 
     messages.push({ role: 'user', content: input.userPrompt });
@@ -81,23 +105,60 @@ export class OpenAILlmProvider implements LlmProvider {
       messages,
     });
 
-    const rawContent = completion.choices[0]?.message?.content;
-    if (!rawContent) {
-      throw new Error('LLM returned an empty response.');
-    }
-
-    let parsedJson: unknown;
-    try {
-      parsedJson = JSON.parse(rawContent);
-    } catch {
-      throw new Error('LLM returned malformed JSON.');
-    }
-
-    const validated = StructuredLlmResponseSchema.safeParse(parsedJson);
-    if (!validated.success) {
-      throw new Error('LLM response failed schema validation.');
-    }
-
-    return validated.data;
+    return parseAndValidateJson(completion.choices[0]?.message?.content ?? undefined);
   }
+}
+
+export class GeminiLlmProvider implements LlmProvider {
+  private readonly client: GoogleGenAI;
+  private readonly model: string;
+
+  constructor(
+    apiKey: string = env.GEMINI_API_KEY,
+    model: string = env.GEMINI_CHAT_MODEL,
+  ) {
+    if (!apiKey) {
+      throw new Error('GEMINI_API_KEY is not configured');
+    }
+    this.client = new GoogleGenAI({ apiKey });
+    this.model = model;
+  }
+
+  async generateStructuredAnswer(input: LlmGenerateInput): Promise<StructuredLlmResponse> {
+    const historyContext = formatHistoryContext(input.history);
+    const systemInstruction = historyContext
+      ? `${input.systemPrompt}\n\n${historyContext}`
+      : input.systemPrompt;
+
+    const response = await this.client.models.generateContent({
+      model: this.model,
+      contents: input.userPrompt,
+      config: {
+        systemInstruction,
+        temperature: 0.1,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            answer: { type: Type.STRING },
+            citations: {
+              type: Type.ARRAY,
+              items: { type: Type.STRING },
+            },
+            insufficient_evidence: { type: Type.BOOLEAN },
+          },
+          required: ['answer', 'citations', 'insufficient_evidence'],
+        },
+      },
+    });
+
+    return parseAndValidateJson(response.text);
+  }
+}
+
+export function createLlmProvider(): LlmProvider {
+  if (env.AI_PROVIDER === 'gemini') {
+    return new GeminiLlmProvider();
+  }
+  return new OpenAILlmProvider();
 }

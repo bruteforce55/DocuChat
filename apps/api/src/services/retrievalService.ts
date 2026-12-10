@@ -1,6 +1,6 @@
 import { env } from '../config/env.js';
 import { getSupabaseAdmin } from '../lib/supabase.js';
-import { OpenAIEmbeddingProvider, type EmbeddingProvider } from './embeddings.js';
+import { createEmbeddingProvider, type EmbeddingProvider } from './embeddings.js';
 
 export interface RetrievedChunk {
   chunkId: string;
@@ -31,7 +31,7 @@ export class SupabaseVectorRetriever implements ChunkRetriever {
 
   constructor(getEmbeddingProvider?: () => EmbeddingProvider) {
     this.getEmbeddingProvider =
-      getEmbeddingProvider ?? (() => new OpenAIEmbeddingProvider());
+      getEmbeddingProvider ?? (() => createEmbeddingProvider());
   }
 
   async retrieve(params: RetrievalParams): Promise<RetrievedChunk[]> {

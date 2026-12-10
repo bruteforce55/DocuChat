@@ -1,5 +1,5 @@
 import type { Citation } from '@docuchat/shared';
-import { OpenAILlmProvider, type ChatHistoryTurn, type LlmProvider } from './llmService.js';
+import { createLlmProvider, type ChatHistoryTurn, type LlmProvider } from './llmService.js';
 import {
   SupabaseVectorRetriever,
   type ChunkRetriever,
@@ -93,7 +93,7 @@ export class RagService {
 
   constructor(deps: RagServiceDeps = {}) {
     this.retriever = deps.retriever ?? new SupabaseVectorRetriever();
-    this.getLlmProvider = deps.getLlmProvider ?? (() => new OpenAILlmProvider());
+    this.getLlmProvider = deps.getLlmProvider ?? (() => createLlmProvider());
   }
 
   async answerQuestion(params: {
