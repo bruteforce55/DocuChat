@@ -37,7 +37,7 @@
 - **Synchronous ingestion vs. job queue**: Runs in-process during upload for a simple single-API deployment; `DocumentService` is modular so a background queue can wrap it later.
 - **Modular AI providers**: Abstracted `EmbeddingProvider` and `LlmProvider` so Gemini (free tier) and OpenAI can be swapped via `AI_PROVIDER` without changing the pipeline.
 
-## What We Chose Not to Build (and Why)
+## What I Chose Not to Build (and Why)
 
 - **OCR for scanned PDFs**: Excluded to keep MVP scope focused; `PdfExtractor` is abstracted so an OCR adapter can be added later.
 - **Token-by-token streaming**: Excluded so the backend can validate the full JSON schema and citation IDs against retrieved chunks before showing any answer.
